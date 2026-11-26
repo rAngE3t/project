@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Market Analyzer</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #6b7280;
+            font-size: 18px;
+        }
+
+        .search-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 10px;
+        }
+
+        #query {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            margin: 25px;
+        }
+
+        #error {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        #dashboard {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .asset-header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .asset-header h2 {
+            margin: 0;
+        }
+
+        .type {
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .analysis {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .analysis h3 {
+            margin-top: 0;
+        }
+
+        .trend {
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <div class="hero">
+
+        <h1>📊 Market Analyzer</h1>
+
+        <p>
+            Analyze cryptocurrency and currency
+            market performance using real data.
+        </p>
+
+    </div>
+
+
+    <div class="search-box">
+
+        <input
+            id="query"
+            type="text"
+            placeholder="Try: Bitcoin or USD to INR"
+        >
+
+        <button onclick="analyzeMarket()">
+            Analyze
+        </button>
+
+    </div>
+
+
+    <div id="loading">
+        Fetching and analyzing market data...
+    </div>
+
+
+    <div id="error"></div>
+
+
+    <div id="dashboard">
+
+        <div class="asset-header">
+
+            <h2 id="asset"></h2>
+
+            <div
+                class="type"
+                id="marketType"
+            ></div>
+
+        </div>
+
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="card-title">
+                    Current
+                </div>
+
+                <div
+                    class="card-value"
+                    id="current"
+                ></div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    30D Change
+                </div>
+
+                <div
+                    class="card-value"
+                    id="change"
+                ></div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    30D High
+                </div>
+
+                <div
+                    class="card-value"
+                    id="high"
+                ></div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    30D Low
+                </div>
+
+                <div
+                    class="card-value"
+                    id="low"
+                ></div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Volatility
+                </div>
+
+                <div
+                    class="card-value"
+                    id="volatility"
+                ></div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    7D Average
+                </div>
+
+                <div
+                    class="card-value"
+                    id="sma"
+                ></div>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-container">
+
+            <h3>30-Day Price / Rate Trend</h3>
+
+            <canvas id="marketChart"></canvas>
+
+        </div>
+
+
+        <div class="analysis">
+
+            <h3>🤖 AI Analysis</h3>
+
+            <p>
+                <strong>Trend:</strong>
+
+                <span
+                    id="trend"
+                    class="trend"
+                ></span>
+            </p>
+
+            <p id="summary"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let marketChart = null;
+
+
+async function analyzeMarket() {
+
+    const query =
+        document.getElementById("query").value.trim();
+
+    if (!query) {
+        return;
+    }
+
+
+    const loading =
+        document.getElementById("loading");
+
+    const dashboard =
+        document.getElementById("dashboard");
+
+    const error =
+        document.getElementById("error");
+
+
+    loading.style.display = "block";
+
+    dashboard.style.display = "none";
+
+    error.style.display = "none";
+
+
+    try {
+
+        const response = await fetch(
+            "/mcp/tools/market_query",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    query: query
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Something went wrong"
+            );
+
+        }
+
+
+        // Asset
+
+        document.getElementById(
+            "asset"
+        ).innerText = data.asset;
+
+
+        document.getElementById(
+            "marketType"
+        ).innerText =
+            data.type.toUpperCase();
+
+
+        // Statistics
+
+        document.getElementById(
+            "current"
+        ).innerText =
+            data.stats.current;
+
+
+        document.getElementById(
+            "change"
+        ).innerText =
+            data.stats.change_pct + "%";
+
+
+        document.getElementById(
+            "high"
+        ).innerText =
+            data.stats.high;
+
+
+        document.getElementById(
+            "low"
+        ).innerText =
+            data.stats.low;
+
+
+        document.getElementById(
+            "volatility"
+        ).innerText =
+            data.stats.volatility_pct + "%";
+
+
+        document.getElementById(
+            "sma"
+        ).innerText =
+            data.stats.sma_7;
+
+
+        // Trend
+
+        document.getElementById(
+            "trend"
+        ).innerText =
+            data.stats.trend;
+
+
+        // AI summary
+
+        document.getElementById(
+            "summary"
+        ).innerText =
+            data.summary;
+
+
+        // Show dashboard
+
+        dashboard.style.display = "block";
+
+
+        // Chart
+
+        const labels = data.chart.map(
+            item => item.date
+        );
+
+        const values = data.chart.map(
+            item => item.value
+        );
+
+
+        const ctx =
+            document.getElementById(
+                "marketChart"
+            );
+
+
+        if (marketChart) {
+            marketChart.destroy();
+        }
+
+
+        marketChart = new Chart(
+            ctx,
+            {
+                type: "line",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [
+
+                        {
+                            label: data.asset,
+
+                            data: values,
+
+                            tension: 0.3,
+
+                            borderWidth: 2,
+
+                            pointRadius: 2
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+                            ticks: {
+                                maxTicksLimit: 8
+                            }
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+    }
+
+    catch (err) {
+
+        error.innerText =
+            err.message;
+
+        error.style.display =
+            "block";
+
+    }
+
+    finally {
+
+        loading.style.display =
+            "none";
+
+    }
+
+}
+
+
+// Allow Enter key
+
+document
+    .getElementById("query")
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+                analyzeMarket();
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
