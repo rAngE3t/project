@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Recommendations</title>
+</head>
+<body>
+
+    <h1>SmartBook Recommendations</h1>
+
+    <h3>Selected Book: {{ book_title }}</h3>
+
+    {% if recommendations %}
+
+        <h2>Recommended Books</h2>
+
+        {% for book in recommendations %}
+
+            <div>
+                <h3>{{ loop.index }}. {{ book.title }}</h3>
+
+                <p>
+                    Similarity Score: {{ book.similarity }}
+                </p>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No recommendations found.</p>
+
+    {% endif %}
+
+    <a href="/">Search Another Book</a>
+
+</body>
+</html>
